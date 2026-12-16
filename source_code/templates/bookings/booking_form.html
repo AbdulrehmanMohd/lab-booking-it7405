@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Book {{ resource.name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-8 col-lg-6">
+  <div class="card shadow-sm"><div class="card-body">
+    <h3 class="card-title">Book: {{ resource.name }}</h3>
+    <p class="text-muted">{{ resource.category }} &middot; {{ resource.location }}</p>
+    <form method="post" novalidate>{% csrf_token %}
+      {% if form.non_field_errors %}
+      <div class="alert alert-danger">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>
+      {% endif %}
+      <div class="row">
+        <div class="col-12 mb-3"><label class="form-label" for="{{ form.date.id_for_label }}">Date</label>{{ form.date }}
+          {% for e in form.date.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+        <div class="col-6 mb-3"><label class="form-label" for="{{ form.start_time.id_for_label }}">Start time</label>{{ form.start_time }}
+          {% for e in form.start_time.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+        <div class="col-6 mb-3"><label class="form-label" for="{{ form.end_time.id_for_label }}">End time</label>{{ form.end_time }}
+          {% for e in form.end_time.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+      </div>
+      <div class="mb-3"><label class="form-label" for="{{ form.purpose.id_for_label }}">Purpose</label>{{ form.purpose }}
+        {% for e in form.purpose.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+      <h6 class="mt-4">Contact details</h6>
+      {% for field in form %}{% if 'contact_' in field.name %}
+      <div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+        {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+      {% endif %}{% endfor %}
+      <button class="btn btn-primary" type="submit">Submit request</button>
+      <a class="btn btn-outline-secondary" href="{% url 'resource_list' %}">Cancel</a>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

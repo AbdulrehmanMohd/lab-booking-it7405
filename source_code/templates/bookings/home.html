@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="intro">
+  <h1>Book lab equipment without the sign-up sheet.</h1>
+  <p>Check what is free, request a time slot, and follow the answer. Staff review every request from one list.</p>
+  <a class="btn btn-primary btn-lg me-2" href="{% url 'resource_list' %}">Browse equipment</a>
+  {% if not user.is_authenticated %}<a class="btn btn-outline-primary btn-lg" href="{% url 'signup' %}">Create an account</a>
+  {% else %}<a class="btn btn-outline-primary btn-lg" href="{% url 'booking_list' %}">View bookings</a>{% endif %}
+</section>
+
+<dl class="counts">
+  <div><dt>Equipment items</dt><dd>{{ resource_count }}</dd></div>
+  <div><dt>Waiting for a decision</dt><dd>{{ pending_count }}</dd></div>
+  <div><dt>Approved bookings</dt><dd>{{ approved_count }}</dd></div>
+</dl>
+
+<ol class="how">
+  <li><strong>Pick equipment</strong><span>Search the list and open the item you need.</span></li>
+  <li><strong>Choose a slot</strong><span>Enter a date and time. Clashes are rejected on the spot.</span></li>
+  <li><strong>Wait for approval</strong><span>Staff approve or reject. You can cancel until it is used.</span></li>
+</ol>
+{% endblock %}

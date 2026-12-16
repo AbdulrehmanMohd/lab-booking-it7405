@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Bookings{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h2 class="mb-0">{% if user.is_staff %}All bookings{% else %}My bookings{% endif %}</h2>
+  <div class="btn-group" role="group" aria-label="Filter by status">
+    <a class="btn btn-outline-primary btn-sm {% if not status %}active{% endif %}" href="?">All</a>
+    {% for value, label in statuses %}
+    <a class="btn btn-outline-primary btn-sm {% if status == value %}active{% endif %}" href="?status={{ value }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+</div>
+<div class="ledger-wrap table-responsive">
+<table class="table ledger-table table-hover align-middle">
+  <thead><tr>
+    <th>Equipment</th>{% if user.is_staff %}<th>User</th>{% endif %}<th>Date</th><th>Time</th><th>Purpose</th><th>Status</th><th class="text-end">Actions</th>
+  </tr></thead>
+  <tbody>
+  {% for b in page %}
+  <tr class="status-{{ b.status }}">
+    <td><a href="{% url 'booking_detail' b.pk %}">{{ b.resource.name }}</a></td>
+    {% if user.is_staff %}<td>{{ b.user.username }}</td>{% endif %}
+    <td>{{ b.date|date:"d M Y" }}</td>
+    <td>{{ b.start_time|time:"H:i" }} - {{ b.end_time|time:"H:i" }}</td>
+    <td>{{ b.purpose }}</td>
+    <td><span class="badge bg-{{ b.badge_class }}">{{ b.get_status_display }}</span></td>
+    <td class="text-end">
+      {% if user.is_staff and b.status == 'pending' %}
+      <form method="post" action="{% url 'booking_approve' b.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-success btn-sm">Approve</button></form>
+      <form method="post" action="{% url 'booking_reject' b.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-danger btn-sm">Reject</button></form>
+      {% endif %}
+      {% if b.status == 'pending' or b.status == 'approved' %}
+      {% if b.user == user or user.is_staff %}
+      <form method="post" action="{% url 'booking_cancel' b.pk %}" class="d-inline" onsubmit="return confirm('Cancel this booking?');">{% csrf_token %}<button class="btn btn-outline-secondary btn-sm">Cancel</button></form>
+      {% endif %}{% endif %}
+    </td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="7" class="text-center py-4">No bookings here yet. Book equipment from the Equipment page.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if page.paginator.num_pages > 1 %}
+<nav aria-label="Pages"><ul class="pagination justify-content-center">
+  {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page.previous_page_number }}{% if status %}&status={{ status }}{% endif %}">Previous</a></li>{% endif %}
+  <li class="page-item disabled"><span class="page-link">Page {{ page.number }} of {{ page.paginator.num_pages }}</span></li>
+  {% if page.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page.next_page_number }}{% if status %}&status={{ status }}{% endif %}">Next</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+{% endblock %}

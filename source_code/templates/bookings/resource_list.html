@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Equipment{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
+  <h2 class="mb-0">Equipment</h2>
+  <div class="d-flex flex-wrap gap-2">
+    <form class="d-flex" method="get" role="search">
+      <input class="form-control me-2" type="search" name="q" value="{{ query }}" placeholder="Search by name" aria-label="Search equipment">
+      <button class="btn btn-outline-primary" type="submit">Search</button>
+    </form>
+    {% if user.is_staff %}<a class="btn btn-primary" href="{% url 'resource_create' %}">Add equipment</a>{% endif %}
+  </div>
+</div>
+
+<div class="ledger-wrap table-responsive">
+<table class="table ledger-table align-middle table-hover">
+  <thead><tr>
+    <th>Equipment</th><th>Category</th><th>Location</th><th class="text-end">Qty</th><th>Status</th><th class="text-end">Actions</th>
+  </tr></thead>
+  <tbody>
+  {% for r in resources %}
+  <tr class="{% if r.is_available %}available{% else %}unavailable{% endif %}">
+    <td><strong>{{ r.name }}</strong>
+      {% if r.description %}<div class="row-sub">{{ r.description|truncatechars:70 }}</div>{% endif %}</td>
+    <td>{{ r.category }}</td>
+    <td>{{ r.location }}</td>
+    <td class="text-end">{{ r.quantity }}</td>
+    <td>{% if r.is_available %}<span class="badge bg-success">Available</span>{% else %}<span class="badge bg-secondary">Unavailable</span>{% endif %}</td>
+    <td class="text-end text-nowrap">
+      {% if r.is_available %}<a class="btn btn-primary btn-sm" href="{% url 'booking_create' r.pk %}">Book</a>{% endif %}
+      {% if user.is_staff %}
+      <a class="btn btn-outline-secondary btn-sm" href="{% url 'resource_update' r.pk %}">Edit</a>
+      <a class="btn btn-outline-danger btn-sm" href="{% url 'resource_delete' r.pk %}">Delete</a>
+      {% endif %}
+    </td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="6" class="text-center py-4">
+    {% if query %}No equipment matches "{{ query }}". Try a shorter name.{% else %}No equipment has been added yet.{% endif %}
+  </td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
